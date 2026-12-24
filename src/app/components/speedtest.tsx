@@ -3,6 +3,8 @@
 
 import * as stylex from '@stylexjs/stylex';
 import { use, useEffect, useState } from 'react';
+import { prettyBandwidth } from 'xbits';
+import { splitUnit } from '@/lib/split-unit';
 import { Figure } from './figure';
 import { ComposeContextProvider } from 'foxact/compose-context-provider';
 import { Connections } from './connections';
@@ -10,7 +12,7 @@ import { DirectionSection } from './direction-section';
 import { GeoValue } from './geo-value';
 import { ScreenshotButton } from './screenshot-button';
 import { SpeedReadout, SpeedTrend } from './speed-readout';
-import { CapturingProvider, ChoiceProvider, DownloadContext, DownloadProvider, JitterProvider, LatencyProvider, ModeProvider, PhaseProvider, RedactedProvider, RootProvider, UploadProvider, useCapturing, usePhase } from '@/context/speedtest';
+import { CapturingProvider, ChoiceProvider, DownloadContext, DownloadProvider, JitterProvider, LatencyProvider, ModeProvider, PhaseProvider, RedactedProvider, RootProvider, UploadContext, UploadProvider, useCapturing, usePhase } from '@/context/speedtest';
 import { SpeedtestRoot } from './speedtest-root';
 import { StartButton } from './start-button';
 import { StatValue } from './stat-value';
@@ -20,6 +22,14 @@ import { colors } from '../../styles/tokens.stylex';
 import type { Target } from '@/lib/targets';
 
 const styles = stylex.create({
+  desktopOnly: { display: { default: null, '@media (max-width: 760px)': 'none' } },
+  phone: { display: { default: 'none', '@media (max-width: 760px)': 'block' }, textAlign: 'center' },
+  phoneDetailsHidden: { display: { default: null, '@media (max-width: 760px)': 'none' } },
+  phoneUnit: { fontSize: 16, color: colors.inkMuted },
+  trio: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', paddingTop: 28 },
+  trioValue: { fontSize: 24, color: colors.lit },
+  quiet: { fontSize: 16, color: colors.inkMuted, paddingTop: 32 },
+  credit: { fontSize: 11, color: colors.inkMuted, paddingTop: 10, paddingBottom: 16 },
   layout: {
     display: 'grid',
     gridTemplateColumns: { default: 'minmax(0, 5fr) minmax(0, 6fr)', '@media (max-width: 900px)': 'minmax(0, 1fr)' },
@@ -28,7 +38,7 @@ const styles = stylex.create({
   },
   header: {
     display: 'flex',
-    justifyContent: 'space-between',
+    justifyContent: { default: 'space-between', '@media (max-width: 760px)': 'center' },
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 16,
@@ -166,20 +176,23 @@ export function Speedtest({ targets }: SpeedtestProps) {
         <div {...stylex.props(styles.layout)}>
         <Figure />
         <div>
-        <Hint />
-        <ButtonRow targets={targets} />
-
+        <PhoneView targets={targets} />
+        <Details>
+        <div {...stylex.props(styles.desktopOnly)}>
+          <Hint />
+          <ButtonRow targets={targets} />
+        </div>
 
         <div {...stylex.props(styles.row)}>
           <div {...stylex.props(styles.item)}>
             <div {...stylex.props(styles.lab)}>Connections</div>
             <Connections />
           </div>
-          <Stat label="Latency" stat="latency" />
-          <Stat label="Jitter" stat="jitter" />
+          <div {...stylex.props(styles.desktopOnly)}><Stat label="Latency" stat="latency" /></div>
+          <div {...stylex.props(styles.desktopOnly)}><Stat label="Jitter" stat="jitter" /></div>
         </div>
 
-        <section {...stylex.props(styles.res)}>
+        <section {...stylex.props(styles.res, styles.desktopOnly)}>
           <Direction label="Download" tone="download" targets={targets} />
           <Direction label="Upload" tone="upload" targets={targets} />
         </section>
@@ -196,7 +209,7 @@ export function Speedtest({ targets }: SpeedtestProps) {
           <Info label="Location" field="location" />
           <Info label="Provider" field="isp" hiddenSlot="HIDDEN" />
         </dl>
-
+        </Details>
         </div>
         </div>
 
@@ -222,8 +235,8 @@ function ButtonRow({ targets }: SpeedtestProps) {
   );
 }
 
-/** The line above the figures follows the run; a finished run is stamped for screenshots. */
-function Hint() {
+/** The line above the figures follows the run; a finished run is stamped. */
+function useRunText() {
   const phase = usePhase();
   const speed = use(DownloadContext).speed;
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
@@ -238,17 +251,63 @@ function Hint() {
   } else if (phase !== 'idle') {
     line = speed != null && speed < 10 ? 'It’s taking its time.' : 'Waiting for it to arrive…';
   }
+  const stamp = phase === 'done' && finishedAt !== null ? stampFormat.format(finishedAt) : null;
+  return { phase, line, stamp };
+}
 
+function Hint() {
+  const { line, stamp } = useRunText();
   return (
     <>
       <p {...stylex.props(styles.hint)}>{line}</p>
       <p {...stylex.props(styles.stamp)}>
-        {phase === 'done' && finishedAt !== null
-          ? `Still no new messages. · speed.inshadow.uk · ${stampFormat.format(finishedAt)}`
-          : 'Speed, in the quiet.'}
+        {stamp === null ? 'Speed, in the quiet.' : `Still no new messages. · speed.inshadow.uk · ${stamp}`}
       </p>
     </>
   );
+}
+
+/** On a phone, one screen: the figure, one big number, three small ones. This is also what gets saved. */
+function PhoneView({ targets }: SpeedtestProps) {
+  const { phase, line, stamp } = useRunText();
+  const capturing = useCapturing();
+  const upload = use(UploadContext).speed;
+  const direction = phase === 'upload' ? 'upload' : 'download';
+  const up = upload == null ? null : splitUnit(prettyBandwidth(upload * 1e6, { locale: 'en-US', maximumFractionDigits: 1 }));
+  return (
+    <div {...stylex.props(styles.phone)}>
+      <p {...stylex.props(styles.hint)}>{line}</p>
+      <SpeedReadout direction={direction} />
+      <p {...stylex.props(styles.phoneUnit)}>{direction}</p>
+      {phase !== 'idle' && phase !== 'done' && <SpeedTrend direction={direction} />}
+      <div data-screenshot="hide" {...stylex.props(styles.buttonRow, capturing && styles.footerHidden)}>
+        <StartButton targets={targets} />
+      </div>
+      <dl {...stylex.props(styles.trio)}>
+        <Stat label="Latency" stat="latency" />
+        <Stat label="Jitter" stat="jitter" />
+        <div>
+          <dt {...stylex.props(styles.lab)}>Upload</dt>
+          <dd {...stylex.props(styles.trioValue)}>
+            {up?.value ?? '0'}
+            {' '}
+            <span {...stylex.props(styles.phoneUnit)}>{up?.unit ?? 'Mbps'}</span>
+          </dd>
+        </div>
+      </dl>
+      <p {...stylex.props(styles.quiet)}>{stamp === null ? 'Speed, in the quiet.' : 'Still no new messages.'}</p>
+      <p {...stylex.props(styles.credit)}>
+        speed.inshadow.uk · based on speed.skk.moe by Sukka
+        {stamp !== null && <><br />{stamp}</>}
+      </p>
+    </div>
+  );
+}
+
+/** Everything else. On a phone it sits below the first screen and is left out of the saved image. */
+function Details({ children }: { children: React.ReactNode }) {
+  const capturing = useCapturing();
+  return <div {...stylex.props(capturing && styles.phoneDetailsHidden)}>{children}</div>;
 }
 
 /** Site credits; hidden during capture so the screenshot stops at the info row. */
