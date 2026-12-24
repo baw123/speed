@@ -65,7 +65,7 @@ const styles = stylex.create({
   item: { flexShrink: 0 },
   res: {
     display: 'grid',
-    gridTemplateColumns: { default: '1fr 1fr', '@media (max-width: 760px)': '1fr' },
+    gridTemplateColumns: { default: 'minmax(0, 1fr) minmax(0, 1fr)', '@media (max-width: 760px)': 'minmax(0, 1fr)' },
     columnGap: 40,
     rowGap: { default: 0, '@media (max-width: 760px)': 44 },
     paddingTop: { default: 56, '@media (max-width: 760px)': 40 }
@@ -79,7 +79,7 @@ const styles = stylex.create({
   sub: {
     display: 'flex',
     flexWrap: 'wrap',
-    columnGap: { default: 56, '@media (max-width: 760px)': 24 },
+    columnGap: { default: 32, '@media (max-width: 760px)': 24 },
     rowGap: { default: 24, '@media (max-width: 760px)': 28 },
     paddingTop: { default: 48, '@media (max-width: 760px)': 36 },
     paddingBottom: { default: 40, '@media (max-width: 760px)': 32 }
@@ -167,9 +167,7 @@ export function Speedtest({ targets }: SpeedtestProps) {
         <Figure />
         <div>
         <Hint />
-        <div data-screenshot="hide" {...stylex.props(styles.buttonRow)}>
-          <StartButton targets={targets} />
-        </div>
+        <ButtonRow targets={targets} />
 
 
         <div {...stylex.props(styles.row)}>
@@ -213,6 +211,16 @@ const stampFormat = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit', month: 'short', year: 'numeric',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 });
+
+/** Removed from the layout while capturing, so the image has no blank strip at the bottom. */
+function ButtonRow({ targets }: SpeedtestProps) {
+  const capturing = useCapturing();
+  return (
+    <div data-screenshot="hide" {...stylex.props(styles.buttonRow, capturing && styles.footerHidden)}>
+      <StartButton targets={targets} />
+    </div>
+  );
+}
 
 /** The line above the figures follows the run; a finished run is stamped for screenshots. */
 function Hint() {

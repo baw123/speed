@@ -11,9 +11,11 @@ import { TrendChart } from './trend-chart';
 import { TREND_SAMPLES } from '@/hooks/use-speedtest';
 
 const styles = stylex.create({
+  // The figure is sized from its own column, so it can never push past the page.
+  box: { containerType: 'inline-size', minWidth: 0 },
   value: {
     fontFamily: fonts.condensed,
-    fontSize: 'clamp(56px, 6vw, 104px)',
+    fontSize: 'clamp(36px, 20cqw, 104px)',
     fontWeight: 300,
     lineHeight: 1,
     letterSpacing: '0',
@@ -24,7 +26,7 @@ const styles = stylex.create({
   unit: {
     marginLeft: 14,
     fontFamily: fonts.sans,
-    fontSize: 'clamp(20px, 2vw, 28px)',
+    fontSize: 'clamp(14px, 5.5cqw, 28px)',
     fontWeight: 300,
     letterSpacing: '0.02em',
     color: colors.inkMuted
@@ -39,10 +41,12 @@ export function SpeedReadout({ direction }: { direction: 'download' | 'upload' }
   const figure = speed == null ? null : splitUnit(prettyBandwidth(speed * 1e6, { locale: 'en-US', minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const idle = phase === 'idle';
   return (
+    <div {...stylex.props(styles.box)}>
     <p {...stylex.props(styles.value, idle && styles.idle)}>
       {figure?.value ?? '0'}
       <span {...stylex.props(styles.unit)}>{figure?.unit ?? 'Mbps'}</span>
     </p>
+    </div>
   );
 }
 
