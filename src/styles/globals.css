@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+}
+
+/* Thin strokes stay even at light weights, matching the reference page. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  background: rgba(160, 175, 200, 0.28);
+  color: #fff;
+}
