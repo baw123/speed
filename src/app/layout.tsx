@@ -1,6 +1,7 @@
+// Modified for inshadow (2026-12): illustration theme. Original: speed.skk.moe by Sukka, Apache-2.0.
 import type { Metadata, Viewport } from 'next';
 import type { WebApplication, WithContext } from 'schema-dts';
-import { Cormorant_Garamond } from 'next/font/google';
+import localFont from 'next/font/local';
 import * as stylex from '@stylexjs/stylex';
 import { stylexPropsWithClassName } from 'stylex-webpack/utils';
 import 'minireset.css';
@@ -9,13 +10,12 @@ import 'stylex-webpack/stylex.css';
 import { colors, fonts } from '../styles/tokens.stylex';
 import { Toasts } from '@/components/toasts';
 
-// The speed page is set entirely in Cormorant Garamond Light; the Garamond cut keeps the
-// letterforms and metrics identical to the reference HTML.
-const serif = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
+const hand = localFont({
+  src: [
+    { path: './fonts/shantell-sans-latin-300-normal.woff2', weight: '300' },
+    { path: './fonts/shantell-sans-latin-400-normal.woff2', weight: '400' }
+  ],
+  variable: '--font-hand',
   display: 'swap'
 });
 
@@ -120,13 +120,13 @@ export const metadata: Metadata = {
     siteName: APP_NAME,
     description: DESCRIPTION,
     images: {
-      url: '/link-preview-v2-1200x630.png',
+      url: '/link-preview.png',
       width: 1200,
       height: 630
     }
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     site: '@isukkaw',
     creator: '@isukkaw'
   },
@@ -142,7 +142,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" suppressHydrationWarning {...stylexPropsWithClassName(stylex.props(styles.html), serif.variable)}>
+    <html lang="en" suppressHydrationWarning {...stylexPropsWithClassName(stylex.props(styles.html), hand.variable)}>
       <body suppressHydrationWarning {...stylex.props(styles.body)}>
         {children}
         <Toasts />

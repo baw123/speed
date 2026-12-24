@@ -9,7 +9,7 @@ const styles = stylex.create({
   img: {
     display: 'block',
     width: '100%',
-    maxWidth: { default: 640, '@media (max-width: 760px)': 290 },
+    maxWidth: 640,
     height: 'auto',
     marginInline: 'auto',
     transitionProperty: { default: 'opacity', '@media (prefers-reduced-motion: reduce)': 'none' },
