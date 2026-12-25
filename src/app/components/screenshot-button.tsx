@@ -1,4 +1,5 @@
 'use client';
+// Modified for inshadow (2026-12): export width and background. Original: speed.skk.moe by Sukka, Apache-2.0.
 
 import * as stylex from '@stylexjs/stylex';
 import { flushSync } from 'react-dom';
@@ -95,8 +96,17 @@ async function render(node: HTMLElement) {
     scale: SCALE,
     width: node.offsetWidth + SCREENSHOT_MARGIN * 2,
     height: node.offsetHeight + SCREENSHOT_MARGIN * 2,
-    style: { padding: `${SCREENSHOT_MARGIN}px` },
-    backgroundColor: colors.surface,
+    // The clone must be as wide as the canvas: the page's max-width would otherwise leave a
+    // transparent strip on the right and push the content into it.
+    style: {
+      boxSizing: 'border-box',
+      width: `${node.offsetWidth + SCREENSHOT_MARGIN * 2}px`,
+      maxWidth: 'none',
+      margin: '0',
+      padding: `${SCREENSHOT_MARGIN}px`
+    },
+    // A literal colour: the canvas cannot resolve the theme's CSS variable.
+    backgroundColor: '#000000',
     filter: (el) => !(el instanceof HTMLElement) || el.dataset.screenshot !== 'hide'
   });
 }
