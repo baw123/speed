@@ -30,10 +30,17 @@ const styles = stylex.create({
   trioValue: { fontSize: 24, color: colors.lit },
   quiet: { fontSize: 16, color: colors.inkMuted, paddingTop: 32 },
   credit: { fontSize: 11, color: colors.inkMuted, paddingTop: 10, paddingBottom: 16 },
+  top: {
+    display: { default: 'flex', '@media (max-width: 760px)': 'none' },
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    columnGap: 16
+  },
   layout: {
     display: 'grid',
     gridTemplateColumns: { default: 'minmax(0, 5fr) minmax(0, 6fr)', '@media (max-width: 900px)': 'minmax(0, 1fr)' },
-    columnGap: 64,
+    columnGap: { default: 64, '@media (min-width: 901px)': 40 },
     alignItems: 'center'
   },
   header: {
@@ -42,25 +49,25 @@ const styles = stylex.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: 16,
-    paddingTop: 'max(20px, 3vh)'
+    paddingTop: { default: 'max(20px, 3vh)', '@media (min-width: 901px)': 14 }
   },
   actions: { display: 'inline-flex', gap: 20 },
-  buttonRow: { paddingTop: 20, paddingBottom: 8 },
+  buttonRow: { paddingTop: { default: 20, '@media (min-width: 901px)': 0 }, paddingBottom: { default: 8, '@media (min-width: 901px)': 0 } },
   hint: {
-    fontSize: 'clamp(24px, 2.6vw, 36px)',
+    fontSize: { default: 'clamp(24px, 2.6vw, 36px)', '@media (min-width: 901px)': 28 },
     color: colors.lit,
     minHeight: '1.4em',
-    paddingTop: 24
+    paddingTop: { default: 24, '@media (min-width: 901px)': 0 }
   },
-  stamp: { fontSize: 14, color: colors.inkMuted, minHeight: '1.6em' },
+  stamp: { fontSize: { default: 14, '@media (min-width: 901px)': 12 }, color: colors.inkMuted, minHeight: '1.6em' },
   row: {
     display: 'flex',
     flexWrap: 'wrap',
     columnGap: { default: 64, '@media (max-width: 760px)': 40 },
     rowGap: { default: 28, '@media (max-width: 760px)': 24 },
     alignItems: 'flex-end',
-    paddingTop: 28,
-    paddingBottom: 8
+    paddingTop: { default: 28, '@media (min-width: 901px)': 14 },
+    paddingBottom: { default: 8, '@media (min-width: 901px)': 0 }
   },
   lab: {
     fontSize: 11,
@@ -74,11 +81,11 @@ const styles = stylex.create({
   // instead of squeezing a label or value onto two lines.
   item: { flexShrink: 0 },
   res: {
-    display: 'grid',
+    display: { default: 'grid', '@media (max-width: 760px)': 'none' },
     gridTemplateColumns: { default: 'minmax(0, 1fr) minmax(0, 1fr)', '@media (max-width: 760px)': 'minmax(0, 1fr)' },
-    columnGap: 40,
+    columnGap: { default: 40, '@media (min-width: 901px)': 32 },
     rowGap: { default: 0, '@media (max-width: 760px)': 44 },
-    paddingTop: { default: 56, '@media (max-width: 760px)': 40 }
+    paddingTop: { default: 56, '@media (max-width: 760px)': 40, '@media (min-width: 901px)': 18 }
   },
   downloadLab: {
     '::before': { content: '"↓ "' }
@@ -91,14 +98,14 @@ const styles = stylex.create({
     flexWrap: 'wrap',
     columnGap: { default: 32, '@media (max-width: 760px)': 24 },
     rowGap: { default: 24, '@media (max-width: 760px)': 28 },
-    paddingTop: { default: 48, '@media (max-width: 760px)': 36 },
-    paddingBottom: { default: 40, '@media (max-width: 760px)': 32 }
+    paddingTop: { default: 48, '@media (max-width: 760px)': 36, '@media (min-width: 901px)': 18 },
+    paddingBottom: { default: 40, '@media (max-width: 760px)': 32, '@media (min-width: 901px)': 14 }
   },
   info: {
     borderTopWidth: 1,
     borderTopStyle: 'solid',
     borderTopColor: colors.line,
-    paddingTop: 36,
+    paddingTop: { default: 36, '@media (min-width: 901px)': 14 },
     display: 'flex',
     flexWrap: 'wrap',
     columnGap: { default: 64, '@media (max-width: 760px)': 24 },
@@ -106,12 +113,12 @@ const styles = stylex.create({
     alignItems: 'flex-end'
   },
   footer: {
-    marginTop: { default: 64, '@media (max-width: 760px)': 48 },
+    marginTop: { default: 64, '@media (max-width: 760px)': 48, '@media (min-width: 901px)': 12 },
     borderTopWidth: 1,
     borderTopStyle: 'solid',
     borderTopColor: colors.line,
-    paddingTop: 24,
-    paddingBottom: 48,
+    paddingTop: { default: 24, '@media (min-width: 901px)': 10 },
+    paddingBottom: { default: 48, '@media (min-width: 901px)': 10 },
     fontSize: 11,
     letterSpacing: '0.2em',
     textTransform: 'uppercase',
@@ -178,7 +185,7 @@ export function Speedtest({ targets }: SpeedtestProps) {
         <div>
         <PhoneView targets={targets} />
         <Details>
-        <div {...stylex.props(styles.desktopOnly)}>
+        <div {...stylex.props(styles.top)}>
           <Hint />
           <ButtonRow targets={targets} />
         </div>
@@ -192,7 +199,7 @@ export function Speedtest({ targets }: SpeedtestProps) {
           <div {...stylex.props(styles.desktopOnly)}><Stat label="Jitter" stat="jitter" /></div>
         </div>
 
-        <section {...stylex.props(styles.res, styles.desktopOnly)}>
+        <section {...stylex.props(styles.res)}>
           <Direction label="Download" tone="download" targets={targets} />
           <Direction label="Upload" tone="upload" targets={targets} />
         </section>
@@ -258,12 +265,10 @@ function useRunText() {
 function Hint() {
   const { line, stamp } = useRunText();
   return (
-    <>
+    <div>
       <p {...stylex.props(styles.hint)}>{line}</p>
-      <p {...stylex.props(styles.stamp)}>
-        {stamp === null ? 'Speed, in the quiet.' : `Still no new messages. · speed.inshadow.uk · ${stamp}`}
-      </p>
-    </>
+      <p {...stylex.props(styles.stamp)}>{stamp === null ? 'Speed, in the quiet.' : `Still no new messages. · ${stamp}`}</p>
+    </div>
   );
 }
 
@@ -297,7 +302,7 @@ function PhoneView({ targets }: SpeedtestProps) {
       </dl>
       <p {...stylex.props(styles.quiet)}>{stamp === null ? 'Speed, in the quiet.' : 'Still no new messages.'}</p>
       <p {...stylex.props(styles.credit)}>
-        speed.inshadow.uk · based on speed.skk.moe by Sukka
+        based on speed.skk.moe by Sukka
         {stamp !== null && <><br />{stamp}</>}
       </p>
     </div>

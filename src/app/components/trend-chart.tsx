@@ -43,7 +43,7 @@ const STROKE: Record<'download' | 'upload', string> = {
 const styles = stylex.create({
   frame: {
     position: 'relative',
-    height: 'clamp(64px, 9vw, 96px)',
+    height: { default: 'clamp(64px, 9vw, 96px)', '@media (min-width: 901px)': 72 },
     borderBottomWidth: 1,
     borderBottomStyle: 'solid',
     borderBottomColor: colors.line

@@ -7,5 +7,5 @@ const styles = stylex.create({
 });
 
 export function Wordmark() {
-  return <div {...stylex.props(styles.brand)}>inshadow / speed</div>;
+  return <div {...stylex.props(styles.brand)}>speed.inshadow.uk</div>;
 }

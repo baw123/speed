@@ -15,18 +15,18 @@ const styles = stylex.create({
   box: { containerType: 'inline-size', minWidth: 0 },
   value: {
     fontFamily: fonts.condensed,
-    fontSize: 'clamp(36px, 20cqw, 104px)',
+    fontSize: { default: 'clamp(36px, 20cqw, 104px)', '@media (min-width: 901px)': 'clamp(36px, 16cqw, 72px)' },
     fontWeight: 300,
     lineHeight: 1,
     letterSpacing: '0',
-    paddingBottom: 28,
+    paddingBottom: { default: 28, '@media (min-width: 901px)': 10 },
     fontVariantNumeric: 'lining-nums tabular-nums',
     color: colors.lit
   },
   unit: {
     marginLeft: 14,
     fontFamily: fonts.sans,
-    fontSize: 'clamp(14px, 5.5cqw, 28px)',
+    fontSize: { default: 'clamp(14px, 5.5cqw, 28px)', '@media (min-width: 901px)': 16 },
     fontWeight: 300,
     letterSpacing: '0.02em',
     color: colors.inkMuted

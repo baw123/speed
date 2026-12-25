@@ -8,8 +8,9 @@ import { DownloadContext, UploadContext, usePhase } from '@/context/speedtest';
 const styles = stylex.create({
   img: {
     display: 'block',
-    width: '100%',
-    maxWidth: { default: 640, '@media (max-width: 760px)': 290 },
+    width: { default: '100%', '@media (min-width: 901px)': 'auto' },
+    maxHeight: { default: null, '@media (min-width: 901px)': 'max(320px, calc(100svh - 130px))' },
+    maxWidth: { default: 640, '@media (max-width: 760px)': 290, '@media (min-width: 901px)': '100%' },
     height: 'auto',
     marginInline: 'auto',
     transitionProperty: { default: 'opacity', '@media (prefers-reduced-motion: reduce)': 'none' },
